@@ -1,3 +1,4 @@
 [tools]
 terraform = "1.12.2"
 tflint = "0.53.0"
+checkov = "3.2.256"
