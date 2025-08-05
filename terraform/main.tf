@@ -123,6 +123,8 @@ resource "aws_route53_zone" "main" {
 }
 
 # ACM Certificate (for CloudFront - must be in us-east-1)
+# CloudFrontで使用するACM証明書は必ずus-east-1リージョンに作成する必要があります
+# これはCloudFrontがグローバルサービスでus-east-1のリソースを参照するAWSの仕様です
 resource "aws_acm_certificate" "main" {
   provider          = aws.us-east-1
   domain_name       = "ai.rands-co.work"
@@ -261,6 +263,8 @@ resource "aws_lb_listener" "http" {
 }
 
 # WAF WebACL
+# CloudFront用のWAFも必ずus-east-1リージョンに作成する必要があります
+# scopeが"CLOUDFRONT"の場合、us-east-1リージョンでのみ作成可能です
 resource "aws_wafv2_web_acl" "main" {
   name  = "ai-rands-waf"
   scope = "CLOUDFRONT"
