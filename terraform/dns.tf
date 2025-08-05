@@ -1,12 +1,6 @@
 # Route 53
 resource "aws_route53_zone" "main" {
   name = "ai.rands-co.work"
-
-  tags = {
-    Name        = "ai.rands-co.work"
-    Environment = "production"
-    ManagedBy   = "terraform"
-  }
 }
 
 # ACM Certificate (for CloudFront - must be in us-east-1)
@@ -23,12 +17,6 @@ resource "aws_acm_certificate" "main" {
 
   lifecycle {
     create_before_destroy = true
-  }
-
-  tags = {
-    Name        = "ai.rands-co.work-cert"
-    Environment = "production"
-    ManagedBy   = "terraform"
   }
 }
 

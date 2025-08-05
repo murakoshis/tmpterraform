@@ -37,12 +37,6 @@ resource "aws_wafv2_web_acl" "main" {
     metric_name                = "ai-rands-waf"
     sampled_requests_enabled   = true
   }
-
-  tags = {
-    Name        = "ai-rands-waf"
-    Environment = "production"
-    ManagedBy   = "terraform"
-  }
 }
 
 # CloudFront Distribution
@@ -98,10 +92,4 @@ resource "aws_cloudfront_distribution" "main" {
   }
 
   web_acl_id = aws_wafv2_web_acl.main.arn
-
-  tags = {
-    Name        = "ai.rands-co.work-cf"
-    Environment = "production"
-    ManagedBy   = "terraform"
-  }
 }

@@ -7,12 +7,6 @@ resource "aws_lb" "main" {
   subnets            = [aws_subnet.public_1a.id, aws_subnet.public_1c.id]
 
   enable_deletion_protection = false
-
-  tags = {
-    Name        = "ai-rands-alb"
-    Environment = "production"
-    ManagedBy   = "terraform"
-  }
 }
 
 resource "aws_lb_target_group" "main" {
@@ -29,12 +23,6 @@ resource "aws_lb_target_group" "main" {
     interval            = 30
     path                = "/"
     matcher             = "200"
-  }
-
-  tags = {
-    Name        = "ai-rands-tg"
-    Environment = "production"
-    ManagedBy   = "terraform"
   }
 }
 
