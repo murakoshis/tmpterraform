@@ -22,15 +22,27 @@ resource "aws_vpc" "main" {
   }
 }
 
-resource "aws_subnet" "public" {
-  count                   = 2
+resource "aws_subnet" "public_1a" {
   vpc_id                  = aws_vpc.main.id
-  cidr_block              = "10.0.${count.index + 1}.0/24"
-  availability_zone       = count.index == 0 ? "ap-northeast-1a" : "ap-northeast-1c"
+  cidr_block              = "10.0.1.0/24"
+  availability_zone       = "ap-northeast-1a"
   map_public_ip_on_launch = true
 
   tags = {
-    Name        = "ai-rands-public-subnet-${count.index + 1}"
+    Name        = "ai-rands-public-subnet-1a"
+    Environment = "production"
+    ManagedBy   = "terraform"
+  }
+}
+
+resource "aws_subnet" "public_1c" {
+  vpc_id                  = aws_vpc.main.id
+  cidr_block              = "10.0.2.0/24"
+  availability_zone       = "ap-northeast-1c"
+  map_public_ip_on_launch = true
+
+  tags = {
+    Name        = "ai-rands-public-subnet-1c"
     Environment = "production"
     ManagedBy   = "terraform"
   }
@@ -61,9 +73,13 @@ resource "aws_route_table" "public" {
   }
 }
 
-resource "aws_route_table_association" "public" {
-  count          = length(aws_subnet.public)
-  subnet_id      = aws_subnet.public[count.index].id
+resource "aws_route_table_association" "public_1a" {
+  subnet_id      = aws_subnet.public_1a.id
+  route_table_id = aws_route_table.public.id
+}
+
+resource "aws_route_table_association" "public_1c" {
+  subnet_id      = aws_subnet.public_1c.id
   route_table_id = aws_route_table.public.id
 }
 
@@ -171,7 +187,7 @@ resource "aws_acm_certificate_validation" "main" {
 resource "aws_instance" "t2_micro" {
   ami                    = data.aws_ami.amazon_linux.id
   instance_type          = "t2.micro"
-  subnet_id              = aws_subnet.public[0].id
+  subnet_id              = aws_subnet.public_1a.id
   vpc_security_group_ids = [aws_security_group.web.id]
 
   tags = {
@@ -184,7 +200,7 @@ resource "aws_instance" "t2_micro" {
 resource "aws_instance" "t3_xlarge" {
   ami                    = data.aws_ami.amazon_linux.id
   instance_type          = "t3.xlarge"
-  subnet_id              = aws_subnet.public[1].id
+  subnet_id              = aws_subnet.public_1c.id
   vpc_security_group_ids = [aws_security_group.web.id]
 
   tags = {
@@ -200,7 +216,7 @@ resource "aws_lb" "main" {
   internal           = false
   load_balancer_type = "application"
   security_groups    = [aws_security_group.web.id]
-  subnets            = aws_subnet.public[*].id
+  subnets            = [aws_subnet.public_1a.id, aws_subnet.public_1c.id]
 
   enable_deletion_protection = false
 
