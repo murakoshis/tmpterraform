@@ -1,13 +1,13 @@
 # CloudFront Distribution
 resource "aws_cloudfront_distribution" "main" {
   #checkov:skip=CKV_AWS_68:WAFは後で追加予定
-  #checkov:skip=CKV_AWS_86:アクセスログは開発環境のため不要
-  #checkov:skip=CKV2_AWS_47:WAFは後で追加予定
+  #checkov:skip=CKV_AWS_86:アクセスログ設定は要件外のため不要
+  #checkov:skip=CKV2_AWS_47:Log4j 対策、一旦不要
   #checkov:skip=CKV2_AWS_32:レスポンスヘッダーポリシーは開発環境のため不要
-  #checkov:skip=CKV_AWS_174:デフォルトルートオブジェクトは不要
-  #checkov:skip=CKV_AWS_305:デフォルトルートオブジェクトは不要
+  #checkov:skip=CKV_AWS_174:カスタムSSL証明書は後で追加予定
+  #checkov:skip=CKV_AWS_305:デフォルトルートオブジェクトは必要であればアプリ側で指定するため不要
   #checkov:skip=CKV_AWS_310:フェイルオーバーは要件外のため不要
-  #checkov:skip=CKV_AWS_374:要件にないため不要
+  #checkov:skip=CKV_AWS_374:地域制限は要件にないため不要
   #checkov:skip=CKV2_AWS_42:カスタムSSL証明書は後で追加予定
   enabled         = true
   is_ipv6_enabled = true
