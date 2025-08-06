@@ -7,7 +7,7 @@ resource "aws_cloudfront_distribution" "main" {
   #checkov:skip=CKV_AWS_174:デフォルトルートオブジェクトは不要
   #checkov:skip=CKV_AWS_305:デフォルトルートオブジェクトは不要
   #checkov:skip=CKV_AWS_310:フェイルオーバーは開発環境のため不要
-  #checkov:skip=CKV_AWS_374:地理的制限は開発環境のため不要
+  #checkov:skip=CKV_AWS_374:要件にないため不要
   #checkov:skip=CKV2_AWS_42:カスタムSSL証明書は後で追加予定
   enabled         = true
   is_ipv6_enabled = true
