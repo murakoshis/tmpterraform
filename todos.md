@@ -2,11 +2,10 @@
 
 ## 📁 terraform/cdn.tf
 
-* [ ] **CloudFrontディストリビューション** (`aws_cloudfront_distribution.main`) - CDN設定
-* [ ] **CloudFront OAC** (`aws_cloudfront_origin_access_control.main`) - オリジンアクセス制御
-* [ ] **WAF WebACL** (`aws_wafv2_web_acl.main`) - WAFルールセット
-* [ ] **WAF IPセット** (`aws_wafv2_ip_set.allowed`) - 許可IPアドレスリスト（必要に応じて）
-* [ ] **WAFルール** (`aws_wafv2_rule_group.main`) - カスタムWAFルール
+* [x] **CloudFrontディストリビューション** (`aws_cloudfront_distribution.main`) - CDN設定
+* [x] **WAF WebACL** (`aws_wafv2_web_acl.cloudfront`) - WAFルールセット（マネージドルール3つ + レート制限）
+* [x] **WAFログ設定** (`aws_wafv2_web_acl_logging_configuration.cloudfront`) - CloudWatch Logsへのログ出力
+* [x] **KMSキー** (`aws_kms_key.waf_logs`) - WAFログ暗号化用
 
 ## 📁 terraform/network.tf
 
