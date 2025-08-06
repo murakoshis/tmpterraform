@@ -21,3 +21,8 @@ tasks:
     desc: TFLint による Terraform の Lint チェックを実行する
     cmds:
       - tflint --recursive --config "{{.TFLINT_CONFIG}}"
+
+  format:check:
+    desc: Terraform ファイルのフォーマットチェックを実行する
+    cmds:
+      - terraform fmt -check -recursive "{{.TF_ROOT}}"
