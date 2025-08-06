@@ -239,7 +239,6 @@ resource "aws_cloudwatch_log_group" "waf" {
   }
 }
 
-# WAF Logging Configuration
 resource "aws_wafv2_web_acl_logging_configuration" "cloudfront" {
   provider                = aws.us-east-1
   resource_arn            = aws_wafv2_web_acl.cloudfront.arn
