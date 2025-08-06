@@ -11,3 +11,13 @@ tasks:
     desc: Terraform ファイルのセキュリティチェックを実行する
     cmds:
       - checkov --quiet --directory "{{.TF_ROOT}}" --framework terraform
+
+  lint:init:
+    desc: TFLint の初期化を実行する
+    cmds:
+      - tflint --init --config "{{.TFLINT_CONFIG}}"
+
+  lint:check:
+    desc: TFLint による Terraform の Lint チェックを実行する
+    cmds:
+      - tflint --recursive --config "{{.TFLINT_CONFIG}}"
