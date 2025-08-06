@@ -30,11 +30,11 @@ resource "aws_security_group" "dify" {
   vpc_id      = aws_vpc.main.id
 
   ingress {
-    description     = "HTTP from ALB"
+    description     = "HTTP from Java App"
     from_port       = 80
     to_port         = 80
     protocol        = "tcp"
-    security_groups = [aws_security_group.alb.id]
+    security_groups = [aws_security_group.java_app.id]
   }
 
   egress {
@@ -52,7 +52,6 @@ resource "aws_security_group" "dify" {
 
 resource "aws_security_group" "alb" {
   #checkov:skip=CKV_AWS_260:ALBは公開サービスのため80番ポートを開放
-  #checkov:skip=CKV2_AWS_5:ALBにアタッチ予定
   name        = "alb-sg"
   description = "Security group for Application Load Balancer"
   vpc_id      = aws_vpc.main.id

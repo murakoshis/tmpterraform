@@ -35,15 +35,10 @@
 ## 📁 terraform/lb.tf
 
 * [x] **ALBセキュリティグループ** (`aws_security_group.alb`) - ALB用セキュリティグループ ✅ **compute.tfで作成済み**
-* [ ] **Application Load Balancer** (`aws_lb.main`) - **パブリックサブネット配置**
-* [ ] **ALBターゲットグループ（Java）** (`aws_lb_target_group.java_app`) - Java App用ターゲットグループ
-* [ ] **ALBターゲットグループ（Dify）** (`aws_lb_target_group.dify`) - Dify用ターゲットグループ
-* [ ] **ALBリスナー（HTTP）** (`aws_lb_listener.http`) - HTTPリダイレクト用
-* [ ] **ALBリスナー（HTTPS）** (`aws_lb_listener.https`) - HTTPSエントリーポイント
-* [ ] **ALBリスナールール（Java）** (`aws_lb_listener_rule.java_app`) - `/java/*` → Java App
-* [ ] **ALBリスナールール（Dify）** (`aws_lb_listener_rule.dify`) - `/dify/*` → Dify
-* [ ] **ターゲットアタッチメント（Java）** (`aws_lb_target_group_attachment.java_app`) - EC2登録
-* [ ] **ターゲットアタッチメント（Dify）** (`aws_lb_target_group_attachment.dify`) - EC2登録
+* [x] **Application Load Balancer** (`aws_lb.main`) - **パブリックサブネット配置**
+* [x] **ALBターゲットグループ（Java）** (`aws_lb_target_group.java_app`) - Java App用ターゲットグループ
+* [x] **ALBリスナー（HTTP）** (`aws_lb_listener.http`) - CloudFrontからのHTTP通信受付（全パスをJava Appへ転送）
+* [x] **ターゲットアタッチメント（Java）** (`aws_lb_target_group_attachment.java_app`) - EC2登録
 
 ## 📋 追加検討事項
 
