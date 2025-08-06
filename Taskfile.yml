@@ -26,3 +26,12 @@ tasks:
     desc: Terraform ファイルのフォーマットチェックを実行する
     cmds:
       - terraform fmt -check -recursive "{{.TF_ROOT}}"
+
+  check:all:
+    desc: すべてのチェックを実行する
+    deps:
+      - lint:init
+    cmds:
+      - task: format:check
+      - task: lint:check
+      - task: security:check
