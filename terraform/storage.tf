@@ -102,11 +102,48 @@ resource "aws_s3_bucket_lifecycle_configuration" "alb_logs" {
   }
 }
 
+# S3 access logs bucket for ALB logs bucket
+resource "aws_s3_bucket" "s3_access_logs" {
+  bucket_prefix = "s3-access-logs-"
+  force_destroy = true
+
+  tags = {
+    Name = "S3 Access Logs"
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "s3_access_logs" {
+  bucket = aws_s3_bucket.s3_access_logs.id
+
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "s3_access_logs" {
+  bucket = aws_s3_bucket.s3_access_logs.id
+
+  rule {
+    id     = "delete_old_logs"
+    status = "Enabled"
+
+    transition {
+      days          = 30
+      storage_class = "STANDARD_IA"
+    }
+
+    expiration {
+      days = 90
+    }
+  }
+}
+
 resource "aws_s3_bucket_logging" "alb_logs" {
   bucket = aws_s3_bucket.alb_logs.id
 
-  target_bucket = aws_s3_bucket.alb_logs.id
-  target_prefix = "s3-access-logs/"
+  target_bucket = aws_s3_bucket.s3_access_logs.id
+  target_prefix = "alb-logs/"
 }
 
 resource "aws_s3_bucket_notification" "alb_logs" {
@@ -218,12 +255,52 @@ resource "aws_s3_bucket_lifecycle_configuration" "alb_logs_replica" {
   }
 }
 
+# S3 access logs bucket for replica region
+resource "aws_s3_bucket" "s3_access_logs_replica" {
+  provider      = aws.us-east-1
+  bucket_prefix = "s3-access-logs-replica-"
+  force_destroy = true
+
+  tags = {
+    Name = "S3 Access Logs Replica"
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "s3_access_logs_replica" {
+  provider = aws.us-east-1
+  bucket   = aws_s3_bucket.s3_access_logs_replica.id
+
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "s3_access_logs_replica" {
+  provider = aws.us-east-1
+  bucket   = aws_s3_bucket.s3_access_logs_replica.id
+
+  rule {
+    id     = "delete_old_logs"
+    status = "Enabled"
+
+    transition {
+      days          = 30
+      storage_class = "STANDARD_IA"
+    }
+
+    expiration {
+      days = 90
+    }
+  }
+}
+
 resource "aws_s3_bucket_logging" "alb_logs_replica" {
   provider = aws.us-east-1
   bucket   = aws_s3_bucket.alb_logs_replica.id
 
-  target_bucket = aws_s3_bucket.alb_logs_replica.id
-  target_prefix = "s3-access-logs/"
+  target_bucket = aws_s3_bucket.s3_access_logs_replica.id
+  target_prefix = "alb-logs-replica/"
 }
 
 resource "aws_s3_bucket_notification" "alb_logs_replica" {
