@@ -64,9 +64,7 @@ resource "aws_cloudfront_distribution" "main" {
   depends_on = [aws_wafv2_web_acl.cloudfront]
 }
 
-# WAF Web ACL for CloudFront (us-east-1リージョンで作成)
 resource "aws_wafv2_web_acl" "cloudfront" {
-  #checkov:skip=CKV2_AWS_47:Log4j対策はAWSManagedRulesKnownBadInputsRuleSetで実装済み
   provider = aws.us-east-1
   name     = "ai-rands-cloudfront-waf"
   scope    = "CLOUDFRONT"
@@ -75,7 +73,6 @@ resource "aws_wafv2_web_acl" "cloudfront" {
     allow {}
   }
 
-  # AWS Managed Core Rule Set (基本的な保護)
   rule {
     name     = "AWSManagedRulesCommonRuleSet"
     priority = 1
@@ -98,7 +95,6 @@ resource "aws_wafv2_web_acl" "cloudfront" {
     }
   }
 
-  # AWS Managed Known Bad Inputs Rule Set (既知の悪意のある入力から保護)
   rule {
     name     = "AWSManagedRulesKnownBadInputsRuleSet"
     priority = 2
@@ -121,7 +117,6 @@ resource "aws_wafv2_web_acl" "cloudfront" {
     }
   }
 
-  # AWS Managed Core Rule Set for Log4j (Log4j脆弱性対策)
   rule {
     name     = "AWSManagedRulesAnonymousIPList"
     priority = 3
