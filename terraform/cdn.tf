@@ -2,8 +2,8 @@
 # CloudFront用のWAFも必ずus-east-1リージョンに作成する必要があります
 # scopeが"CLOUDFRONT"の場合、us-east-1リージョンでのみ作成可能です
 resource "aws_wafv2_web_acl" "main" {
-  name  = "ai-rands-waf"
-  scope = "CLOUDFRONT"
+  name     = "ai-rands-waf"
+  scope    = "CLOUDFRONT"
   provider = aws.us-east-1
 
   default_action {
