@@ -1,0 +1,13 @@
+version: '3'
+
+vars:
+  TF_ROOT: "{{.ROOT_DIR}}/terraform"
+  TFLINT_CONFIG: "{{.ROOT_DIR}}/.tflint.hcl"
+  ROOT_DIR:
+    sh: git rev-parse --show-toplevel
+
+tasks:
+  security:check:
+    desc: Terraform ファイルのセキュリティチェックを実行する
+    cmds:
+      - checkov --quiet --directory "{{.TF_ROOT}}" --framework terraform
