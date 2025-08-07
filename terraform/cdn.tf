@@ -118,7 +118,7 @@ resource "aws_wafv2_web_acl" "cloudfront" {
   }
 
   rule {
-    name     = "AWSManagedRulesAnonymousIPList"
+    name     = "AWSManagedRulesAnonymousIpList"
     priority = 3
 
     override_action {
@@ -127,14 +127,15 @@ resource "aws_wafv2_web_acl" "cloudfront" {
 
     statement {
       managed_rule_group_statement {
-        name        = "AWSManagedRulesAnonymousIPList"
+        # 'IPList' を 'IpList' に修正
+        name        = "AWSManagedRulesAnonymousIpList"
         vendor_name = "AWS"
       }
     }
 
     visibility_config {
       cloudwatch_metrics_enabled = true
-      metric_name                = "AWSManagedRulesAnonymousIPListMetric"
+      metric_name                = "AWSManagedRulesAnonymousIpListMetric"
       sampled_requests_enabled   = true
     }
   }
@@ -244,5 +245,5 @@ resource "aws_wafv2_web_acl_logging_configuration" "cloudfront" {
   resource_arn            = aws_wafv2_web_acl.cloudfront.arn
   log_destination_configs = [aws_cloudwatch_log_group.waf.arn]
 
-  depends_on = [aws_cloudwatch_log_group.waf]
+  depends_on = [aws_cloudwatch_log_group.waf, aws_kms_key.waf_logs]
 }
