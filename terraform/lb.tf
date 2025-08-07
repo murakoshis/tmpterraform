@@ -1,6 +1,7 @@
 resource "aws_lb" "main" {
   #checkov:skip=CKV2_AWS_28:WAFはCloudFront側で設定
   #checkov:skip=CKV2_AWS_20:CloudFront経由でのアクセスのためHTTPを使用
+  #checkov:skip=CKV_AWS_91:ALBアクセスログは意図的に無効化
   name               = "main-alb"
   internal           = false
   load_balancer_type = "application"
@@ -12,19 +13,9 @@ resource "aws_lb" "main" {
   enable_cross_zone_load_balancing = true
   drop_invalid_header_fields       = true
 
-  access_logs {
-    bucket  = aws_s3_bucket.alb_logs.id
-    enabled = true
-    prefix  = "alb-logs"
-  }
-
   tags = {
     Name = "main-alb"
   }
-
-  depends_on = [
-    aws_s3_bucket_policy.alb_logs
-  ]
 }
 
 resource "aws_lb_listener" "http" {
