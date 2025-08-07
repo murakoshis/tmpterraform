@@ -10,7 +10,7 @@ resource "aws_cloudfront_distribution" "main" {
   #checkov:skip=CKV2_AWS_47:WAF WebACLでLog4j対策実装済み
   enabled         = true
   is_ipv6_enabled = true
-  comment         = "CloudFront distribution for AI Rands"
+  comment         = "CloudFront distribution for Rands Demo1"
   price_class     = "PriceClass_200"
   web_acl_id      = aws_wafv2_web_acl.cloudfront.arn
 
@@ -58,7 +58,7 @@ resource "aws_cloudfront_distribution" "main" {
   }
 
   tags = {
-    Name = "ai-rands-cloudfront"
+    Name = "rands-demo1-cloudfront"
   }
 
   depends_on = [aws_wafv2_web_acl.cloudfront]
@@ -67,7 +67,7 @@ resource "aws_cloudfront_distribution" "main" {
 resource "aws_wafv2_web_acl" "cloudfront" {
   #checkov:skip=CKV2_AWS_31:監査ログは要件外のため不要
   provider = aws.us-east-1
-  name     = "ai-rands-cloudfront-waf"
+  name     = "rands-demo1-cloudfront-waf"
   scope    = "CLOUDFRONT"
 
   default_action {
@@ -166,19 +166,19 @@ resource "aws_wafv2_web_acl" "cloudfront" {
 
   visibility_config {
     cloudwatch_metrics_enabled = true
-    metric_name                = "ai-rands-cloudfront-waf"
+    metric_name                = "rands-demo1-cloudfront-waf"
     sampled_requests_enabled   = true
   }
 
   tags = {
-    Name = "ai-rands-cloudfront-waf"
+    Name = "rands-demo1-cloudfront-waf"
   }
 }
 
 # KMS Key for WAF Logs (us-east-1)
 resource "aws_kms_key" "waf_logs" {
   provider                = aws.us-east-1
-  description             = "KMS key for WAF CloudWatch logs"
+  description             = "KMS key for WAF CloudWatch logs - Rands Demo1"
   deletion_window_in_days = 10
   enable_key_rotation     = true
 
@@ -211,7 +211,7 @@ resource "aws_kms_key" "waf_logs" {
         Resource = "*"
         Condition = {
           ArnLike = {
-            "kms:EncryptionContext:aws:logs:arn" = "arn:aws:logs:us-east-1:${data.aws_caller_identity.current.account_id}:log-group:/aws/wafv2/ai-rands-cloudfront-waf"
+            "kms:EncryptionContext:aws:logs:arn" = "arn:aws:logs:us-east-1:${data.aws_caller_identity.current.account_id}:log-group:/aws/wafv2/rands-demo1-cloudfront-waf"
           }
         }
       }
@@ -219,24 +219,24 @@ resource "aws_kms_key" "waf_logs" {
   })
 
   tags = {
-    Name = "waf-logs-kms-key"
+    Name = "rands-demo1-waf-logs-kms-key"
   }
 }
 
 resource "aws_kms_alias" "waf_logs" {
   provider      = aws.us-east-1
-  name          = "alias/waf-logs"
+  name          = "alias/rands-demo1-waf-logs"
   target_key_id = aws_kms_key.waf_logs.key_id
 }
 
 # CloudWatch Log Group for WAF
 resource "aws_cloudwatch_log_group" "waf" {
   provider          = aws.us-east-1
-  name              = "/aws/wafv2/ai-rands-cloudfront-waf"
+  name              = "/aws/wafv2/rands-demo1-cloudfront-waf"
   retention_in_days = 365
   kms_key_id        = aws_kms_key.waf_logs.arn
 
   tags = {
-    Name = "ai-rands-waf-logs"
+    Name = "rands-demo1-waf-logs"
   }
 }

@@ -1,7 +1,7 @@
 resource "aws_lb" "main" {
   #checkov:skip=CKV2_AWS_28:WAFはCloudFront側で設定
   #checkov:skip=CKV2_AWS_20:CloudFront経由でのアクセスのためHTTPを使用
-  name               = "main-alb"
+  name               = "rands-demo1-alb"
   internal           = false
   load_balancer_type = "application"
   security_groups    = [aws_security_group.alb.id]
@@ -13,7 +13,7 @@ resource "aws_lb" "main" {
   drop_invalid_header_fields       = true
 
   tags = {
-    Name = "main-alb"
+    Name = "rands-demo1-alb"
   }
 }
 
@@ -32,7 +32,7 @@ resource "aws_lb_listener" "http" {
 
 resource "aws_lb_target_group" "java_app" {
   #checkov:skip=CKV_AWS_378:内部通信（ALB-EC2間）のためHTTPを使用
-  name     = "java-app-tg"
+  name     = "rands-demo1-tg-ap-server"
   port     = 8080
   protocol = "HTTP"
   vpc_id   = aws_vpc.main.id
@@ -58,7 +58,7 @@ resource "aws_lb_target_group" "java_app" {
   }
 
   tags = {
-    Name = "java-app-target-group"
+    Name = "rands-demo1-tg-ap-server"
   }
 }
 
