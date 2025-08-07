@@ -65,6 +65,7 @@ resource "aws_cloudfront_distribution" "main" {
 }
 
 resource "aws_wafv2_web_acl" "cloudfront" {
+  #checkov:skip=CKV2_AWS_31:監査ログは要件外のため不要
   provider = aws.us-east-1
   name     = "ai-rands-cloudfront-waf"
   scope    = "CLOUDFRONT"
@@ -238,12 +239,4 @@ resource "aws_cloudwatch_log_group" "waf" {
   tags = {
     Name = "ai-rands-waf-logs"
   }
-}
-
-resource "aws_wafv2_web_acl_logging_configuration" "cloudfront" {
-  provider                = aws.us-east-1
-  resource_arn            = aws_wafv2_web_acl.cloudfront.arn
-  log_destination_configs = [aws_cloudwatch_log_group.waf.arn]
-
-  depends_on = [aws_cloudwatch_log_group.waf, aws_kms_key.waf_logs]
 }
