@@ -1,5 +1,5 @@
 resource "aws_security_group" "java_app" {
-  name        = "java-app-sg"
+  name        = "rands-demo1-sc-ap-server"
   description = "Security group for Java application EC2 instance"
   vpc_id      = aws_vpc.main.id
 
@@ -20,12 +20,12 @@ resource "aws_security_group" "java_app" {
   }
 
   tags = {
-    Name = "java-app-sg"
+    Name = "rands-demo1-sc-ap-server"
   }
 }
 
 resource "aws_security_group" "dify" {
-  name        = "dify-sg"
+  name        = "rands-demo1-sc-dify"
   description = "Security group for Dify EC2 instance"
   vpc_id      = aws_vpc.main.id
 
@@ -46,13 +46,13 @@ resource "aws_security_group" "dify" {
   }
 
   tags = {
-    Name = "dify-sg"
+    Name = "rands-demo1-sc-dify"
   }
 }
 
 resource "aws_security_group" "alb" {
   #checkov:skip=CKV_AWS_260:ALBは公開サービスのため80番ポートを開放
-  name        = "alb-sg"
+  name        = "rands-demo1-sc-alb"
   description = "Security group for Application Load Balancer"
   vpc_id      = aws_vpc.main.id
 
@@ -81,12 +81,12 @@ resource "aws_security_group" "alb" {
   }
 
   tags = {
-    Name = "alb-sg"
+    Name = "rands-demo1-sc-alb"
   }
 }
 
 resource "aws_iam_role" "ec2" {
-  name = "ec2-ssm-role"
+  name = "rands-demo1-iam-role-ap-server"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -102,7 +102,7 @@ resource "aws_iam_role" "ec2" {
   })
 
   tags = {
-    Name = "ec2-ssm-role"
+    Name = "rands-demo1-iam-role-ap-server"
   }
 }
 
@@ -112,12 +112,12 @@ resource "aws_iam_role_policy_attachment" "ssm_managed_instance_core" {
 }
 
 resource "aws_iam_instance_profile" "ec2" {
-  name = "ec2-ssm-instance-profile"
+  name = "rands-demo1-iam-instance-profile-ap-server"
   role = aws_iam_role.ec2.name
 }
 
 resource "aws_security_group" "vpc_endpoints" {
-  name        = "vpc-endpoints-sg"
+  name        = "rands-demo1-sc-vpc-endpoints"
   description = "Security group for VPC endpoints"
   vpc_id      = aws_vpc.main.id
 
@@ -138,7 +138,7 @@ resource "aws_security_group" "vpc_endpoints" {
   }
 
   tags = {
-    Name = "vpc-endpoints-sg"
+    Name = "rands-demo1-sc-vpc-endpoints"
   }
 }
 
@@ -151,7 +151,7 @@ resource "aws_vpc_endpoint" "ssm" {
   private_dns_enabled = true
 
   tags = {
-    Name = "ssm-vpc-endpoint"
+    Name = "rands-demo1-vpc-endpoint-ssm"
   }
 }
 
@@ -164,7 +164,7 @@ resource "aws_vpc_endpoint" "ssmmessages" {
   private_dns_enabled = true
 
   tags = {
-    Name = "ssmmessages-vpc-endpoint"
+    Name = "rands-demo1-vpc-endpoint-ssmmessages"
   }
 }
 
@@ -177,7 +177,7 @@ resource "aws_vpc_endpoint" "ec2messages" {
   private_dns_enabled = true
 
   tags = {
-    Name = "ec2messages-vpc-endpoint"
+    Name = "rands-demo1-vpc-endpoint-ec2messages"
   }
 }
 
@@ -207,7 +207,7 @@ resource "aws_instance" "java_app" {
 
   root_block_device {
     volume_type           = "gp3"
-    volume_size           = 20
+    volume_size           = 128
     encrypted             = true
     delete_on_termination = true
   }
@@ -241,19 +241,20 @@ resource "aws_instance" "java_app" {
   EOF
 
   tags = {
-    Name = "java-app-instance"
+    Name = "rands-demo1-ap-server-java-app"
   }
 }
 
 resource "aws_instance" "dify" {
   ami                         = data.aws_ami.amazon_linux_2.id
-  instance_type               = "t3.micro"
+  instance_type               = "c5.xlarge"
   ebs_optimized               = true
   subnet_id                   = aws_subnet.private_for_ec2_2.id
   vpc_security_group_ids      = [aws_security_group.dify.id]
   iam_instance_profile        = aws_iam_instance_profile.ec2.name
   associate_public_ip_address = false
   monitoring                  = true
+  key_name                    = aws_key_pair.ap_server_amco_01.key_name
 
   metadata_options {
     http_tokens = "required"
@@ -261,7 +262,7 @@ resource "aws_instance" "dify" {
 
   root_block_device {
     volume_type           = "gp3"
-    volume_size           = 50
+    volume_size           = 128
     encrypted             = true
     delete_on_termination = true
   }
@@ -278,6 +279,6 @@ resource "aws_instance" "dify" {
   EOF
 
   tags = {
-    Name = "dify-instance"
+    Name = "rands-demo1-ap-server-dify"
   }
 }
