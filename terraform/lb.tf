@@ -1,14 +1,13 @@
 resource "aws_lb" "main" {
   #checkov:skip=CKV2_AWS_28:WAFはCloudFront側で設定
   #checkov:skip=CKV2_AWS_20:CloudFront経由でのアクセスのためHTTPを使用
-  #checkov:skip=CKV_AWS_91:ALBアクセスログは意図的に無効化
   name               = "main-alb"
   internal           = false
   load_balancer_type = "application"
   security_groups    = [aws_security_group.alb.id]
   subnets            = [aws_subnet.public_for_alb_1.id, aws_subnet.public_for_alb_2.id]
 
-  enable_deletion_protection       = true
+  enable_deletion_protection       = false
   enable_http2                     = true
   enable_cross_zone_load_balancing = true
   drop_invalid_header_fields       = true
