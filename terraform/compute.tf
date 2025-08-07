@@ -11,6 +11,14 @@ resource "aws_security_group" "java_app" {
     security_groups = [aws_security_group.alb.id]
   }
 
+  ingress {
+    description     = "HTTP from ALB for nginx"
+    from_port       = 80
+    to_port         = 80
+    protocol        = "tcp"
+    security_groups = [aws_security_group.alb.id]
+  }
+
   egress {
     description = "Allow all outbound traffic"
     from_port   = 0
@@ -220,12 +228,29 @@ resource "aws_instance" "java_app" {
   user_data = <<-EOF
     #!/bin/bash
     yum update -y
-    yum install -y docker
-    service docker start
-    usermod -a -G docker ec2-user
+    amazon-linux-extras install nginx1 -y
+    systemctl start nginx
+    systemctl enable nginx
     
-    # Install Java 17
-    amazon-linux-extras install -y java-openjdk17
+    # Configure nginx to proxy to Java app on port 8080
+    cat > /etc/nginx/conf.d/app.conf <<'EOC'
+    server {
+        listen 80;
+        location / {
+            proxy_pass http://localhost:8080;
+            proxy_http_version 1.1;
+            proxy_set_header Upgrade \$http_upgrade;
+            proxy_set_header Connection 'upgrade';
+            proxy_set_header Host \$host;
+            proxy_cache_bypass \$http_upgrade;
+            proxy_set_header X-Real-IP \$remote_addr;
+            proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto \$scheme;
+        }
+    }
+    EOC
+    
+    systemctl restart nginx
   EOF
 
   tags = {
@@ -257,19 +282,12 @@ resource "aws_instance" "dify" {
   user_data = <<-EOF
     #!/bin/bash
     yum update -y
-    yum install -y docker git
-    service docker start
-    usermod -a -G docker ec2-user
+    amazon-linux-extras install nginx1 -y
+    systemctl start nginx
+    systemctl enable nginx
     
-    # Install Docker Compose
-    curl -L "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
-    chmod +x /usr/local/bin/docker-compose
-    
-    # Clone and run Dify
-    cd /opt
-    git clone https://github.com/langgenius/dify.git
-    cd dify/docker
-    docker-compose up -d
+    # Default nginx configuration for Dify
+    systemctl restart nginx
   EOF
 
   tags = {
