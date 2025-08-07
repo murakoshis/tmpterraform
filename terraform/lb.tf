@@ -65,5 +65,5 @@ resource "aws_lb_target_group" "java_app" {
 resource "aws_lb_target_group_attachment" "java_app" {
   target_group_arn = aws_lb_target_group.java_app.arn
   target_id        = aws_instance.java_app.id
-  port             = 8080
+  port             = 80
 }

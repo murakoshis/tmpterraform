@@ -4,14 +4,6 @@ resource "aws_security_group" "java_app" {
   vpc_id      = aws_vpc.main.id
 
   ingress {
-    description     = "HTTP from ALB"
-    from_port       = 8080
-    to_port         = 8080
-    protocol        = "tcp"
-    security_groups = [aws_security_group.alb.id]
-  }
-
-  ingress {
     description     = "HTTP from ALB for nginx"
     from_port       = 80
     to_port         = 80
