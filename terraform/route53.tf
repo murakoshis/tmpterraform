@@ -1,5 +1,7 @@
 # Route53 Hosted Zone
 resource "aws_route53_zone" "main" {
+  #checkov:skip=CKV2_AWS_38:開発環境のためDNSSECは無効化
+  #checkov:skip=CKV2_AWS_39:開発環境のためDNSクエリログは無効化
   name = "demupa.net"
 
   tags = {

@@ -1,6 +1,8 @@
 resource "aws_lb" "main" {
   #checkov:skip=CKV2_AWS_28:WAFはCloudFront側で設定
   #checkov:skip=CKV2_AWS_20:CloudFront経由でのアクセスのためHTTPを使用
+  #checkov:skip=CKV_AWS_91:開発環境のためアクセスログは無効化
+  #checkov:skip=CKV_AWS_150:開発環境のため削除保護は無効化
   name               = "rands-demo1-alb"
   internal           = false
   load_balancer_type = "application"
