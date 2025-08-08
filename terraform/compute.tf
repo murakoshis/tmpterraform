@@ -212,34 +212,6 @@ resource "aws_instance" "java_app" {
     delete_on_termination = true
   }
 
-  user_data = <<-EOF
-    #!/bin/bash
-    yum update -y
-    amazon-linux-extras install nginx1 -y
-    systemctl start nginx
-    systemctl enable nginx
-    
-    # Configure nginx to proxy to Java app on port 8080
-    cat > /etc/nginx/conf.d/app.conf <<'EOC'
-    server {
-        listen 80;
-        location / {
-            proxy_pass http://localhost:8080;
-            proxy_http_version 1.1;
-            proxy_set_header Upgrade \$http_upgrade;
-            proxy_set_header Connection 'upgrade';
-            proxy_set_header Host \$host;
-            proxy_cache_bypass \$http_upgrade;
-            proxy_set_header X-Real-IP \$remote_addr;
-            proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto \$scheme;
-        }
-    }
-    EOC
-    
-    systemctl restart nginx
-  EOF
-
   tags = {
     Name = "rands-demo1-ap-server-java-app"
   }
@@ -247,14 +219,13 @@ resource "aws_instance" "java_app" {
 
 resource "aws_instance" "dify" {
   ami                         = data.aws_ami.amazon_linux_2.id
-  instance_type               = "c5.xlarge"
+  instance_type               = "t3.micro"
   ebs_optimized               = true
   subnet_id                   = aws_subnet.private_for_ec2_2.id
   vpc_security_group_ids      = [aws_security_group.dify.id]
   iam_instance_profile        = aws_iam_instance_profile.ec2.name
   associate_public_ip_address = false
   monitoring                  = true
-  key_name                    = aws_key_pair.ap_server_amco_01.key_name
 
   metadata_options {
     http_tokens = "required"
@@ -266,17 +237,6 @@ resource "aws_instance" "dify" {
     encrypted             = true
     delete_on_termination = true
   }
-
-  user_data = <<-EOF
-    #!/bin/bash
-    yum update -y
-    amazon-linux-extras install nginx1 -y
-    systemctl start nginx
-    systemctl enable nginx
-    
-    # Default nginx configuration for Dify
-    systemctl restart nginx
-  EOF
 
   tags = {
     Name = "rands-demo1-ap-server-dify"
