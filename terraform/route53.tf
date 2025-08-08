@@ -9,16 +9,16 @@ resource "aws_route53_zone" "main" {
   }
 }
 
-# Route53 A Record for ALB
+# Route53 A Record for CloudFront
 resource "aws_route53_record" "demo1" {
   zone_id = aws_route53_zone.main.zone_id
   name    = "demo1.demupa.net"
   type    = "A"
 
   alias {
-    name                   = aws_lb.main.dns_name
-    zone_id                = aws_lb.main.zone_id
-    evaluate_target_health = true
+    name                   = aws_cloudfront_distribution.main.domain_name
+    zone_id                = aws_cloudfront_distribution.main.hosted_zone_id
+    evaluate_target_health = false
   }
 }
 

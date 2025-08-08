@@ -11,7 +11,7 @@ resource "aws_cloudfront_distribution" "main" {
   comment         = "CloudFront distribution for Rands Demo1"
   price_class     = "PriceClass_200"
   web_acl_id      = aws_wafv2_web_acl.cloudfront.arn
-  # aliases         = ["demo1.demupa.net"]  # Temporarily disabled for certificate migration
+  aliases         = ["demo1.demupa.net"]
 
   origin {
     domain_name = aws_lb.main.dns_name
@@ -53,10 +53,9 @@ resource "aws_cloudfront_distribution" "main" {
   }
 
   viewer_certificate {
-    cloudfront_default_certificate = true  # Temporarily use default certificate for migration
-    # acm_certificate_arn      = aws_acm_certificate_validation.main.certificate_arn
-    # ssl_support_method       = "sni-only"
-    # minimum_protocol_version = "TLSv1.2_2021"
+    acm_certificate_arn      = aws_acm_certificate_validation.main.certificate_arn
+    ssl_support_method       = "sni-only"
+    minimum_protocol_version = "TLSv1.2_2021"
   }
 
   tags = {
