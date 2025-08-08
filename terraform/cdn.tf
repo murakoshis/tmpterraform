@@ -2,17 +2,16 @@
 resource "aws_cloudfront_distribution" "main" {
   #checkov:skip=CKV_AWS_86:アクセスログ設定は要件外のため不要
   #checkov:skip=CKV2_AWS_32:レスポンスヘッダーポリシーは開発環境のため不要
-  #checkov:skip=CKV_AWS_174:カスタムSSL証明書は後で追加予定
   #checkov:skip=CKV_AWS_305:デフォルトルートオブジェクトは必要であればアプリ側で指定するため不要
   #checkov:skip=CKV_AWS_310:フェイルオーバーは要件外のため不要
   #checkov:skip=CKV_AWS_374:地域制限は要件にないため不要
-  #checkov:skip=CKV2_AWS_42:カスタムSSL証明書は後で追加予定
   #checkov:skip=CKV2_AWS_47:WAF WebACLでLog4j対策実装済み
   enabled         = true
   is_ipv6_enabled = true
   comment         = "CloudFront distribution for Rands Demo1"
   price_class     = "PriceClass_200"
   web_acl_id      = aws_wafv2_web_acl.cloudfront.arn
+  # aliases         = ["demo1.demupa.net"]  # Temporarily disabled for certificate migration
 
   origin {
     domain_name = aws_lb.main.dns_name
@@ -54,7 +53,10 @@ resource "aws_cloudfront_distribution" "main" {
   }
 
   viewer_certificate {
-    cloudfront_default_certificate = true
+    cloudfront_default_certificate = true  # Temporarily use default certificate for migration
+    # acm_certificate_arn      = aws_acm_certificate_validation.main.certificate_arn
+    # ssl_support_method       = "sni-only"
+    # minimum_protocol_version = "TLSv1.2_2021"
   }
 
   tags = {
