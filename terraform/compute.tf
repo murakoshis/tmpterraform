@@ -212,6 +212,14 @@ resource "aws_instance" "java_app" {
     delete_on_termination = true
   }
 
+  user_data = <<-EOF
+    #!/bin/bash
+    sudo dnf update -y
+    sudo dnf install -y docker
+    sudo systemctl start docker
+    sudo systemctl enable docker
+  EOF
+
   tags = {
     Name = "rands-demo1-ap-server-java-app"
   }
@@ -237,6 +245,14 @@ resource "aws_instance" "dify" {
     encrypted             = true
     delete_on_termination = true
   }
+
+  user_data = <<-EOF
+    #!/bin/bash
+    sudo dnf update -y
+    sudo dnf install -y docker
+    sudo systemctl start docker
+    sudo systemctl enable docker
+  EOF
 
   tags = {
     Name = "rands-demo1-ap-server-dify"
